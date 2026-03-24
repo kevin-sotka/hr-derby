@@ -1,0 +1,13 @@
+# LibreOffice lock/temp files
+.~lock.*
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Internal build notes
+TEMPLATE_README.txt
+
+# Video planning (don't ship in repo)
+video-outline.md
