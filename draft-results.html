@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HR Draft">
+<meta name="theme-color" content="#1a2a1a">
+<title>HR Derby - Draft Results</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: #0d150d;
+    color: #33cc33;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.65rem;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 0.75rem;
+  }
+  .back-link a {
+    color: #558855;
+    text-decoration: none;
+    font-size: 0.5rem;
+    letter-spacing: 1px;
+  }
+  .back-link a:hover { color: #ffff00; }
+
+  h1 {
+    text-align: center;
+    color: #ffff00;
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    text-shadow: 2px 2px #000;
+  }
+
+  h2 {
+    color: #33cc33;
+    font-size: 0.75rem;
+    margin: 1.5rem 0 0.75rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 2px solid #335533;
+  }
+
+  /* Loading / Error */
+  #loading-indicator {
+    text-align: center;
+    padding: 2rem;
+    font-size: 1rem;
+    color: #ffff00;
+  }
+  #error-message {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.7rem;
+    color: #ff3333;
+    display: none;
+  }
+
+  /* ===== DRAFT GRID ===== */
+  .draft-grid-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 2rem;
+  }
+
+  .draft-grid {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 600px;
+  }
+
+  .draft-grid th {
+    background: #1a2a1a;
+    color: #ffff00;
+    padding: 0.4rem 0.3rem;
+    border: 1px solid #335533;
+    font-size: 0.45rem;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  .draft-grid th.round-header {
+    background: #0d1a0d;
+    color: #558855;
+    font-size: 0.4rem;
+    width: 2rem;
+  }
+
+  .draft-grid td {
+    padding: 0.3rem 0.25rem;
+    border: 1px solid #1a3a1a;
+    font-size: 0.4rem;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .draft-grid tr:nth-child(even) td {
+    background: rgba(255,255,255,0.02);
+  }
+
+  .draft-grid td .pick-num {
+    color: #335533;
+    font-size: 0.35rem;
+    display: block;
+    margin-bottom: 1px;
+  }
+
+  .draft-grid td .player-name {
+    color: #33cc33;
+    font-size: 0.4rem;
+  }
+
+  .draft-grid td .player-hr {
+    color: #558855;
+    font-size: 0.35rem;
+  }
+
+  /* Snake direction indicator */
+  .draft-grid tr.snake-reversed td {
+    border-bottom-color: #3a5a3a;
+  }
+
+  /* ===== TEAM ROSTERS ===== */
+  .roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .roster-card {
+    border: 2px solid #335533;
+    background: #0a150a;
+  }
+
+  .roster-card .team-header {
+    background: #1a2a1a;
+    color: #ffff00;
+    padding: 0.5rem;
+    text-align: center;
+    font-size: 0.55rem;
+    border-bottom: 2px solid #335533;
+  }
+
+  .roster-card table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .roster-card th {
+    background: #0d1a0d;
+    color: #558855;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.4rem;
+    text-align: left;
+    border-bottom: 1px solid #1a3a1a;
+  }
+
+  .roster-card th:last-child {
+    text-align: right;
+  }
+
+  .roster-card th.round-col {
+    text-align: center;
+    width: 2.5rem;
+  }
+
+  .roster-card td {
+    padding: 0.3rem 0.5rem;
+    border-bottom: 1px solid #0d1a0d;
+    font-size: 0.45rem;
+  }
+
+  .roster-card td:last-child {
+    text-align: right;
+    color: #ffff00;
+    font-weight: bold;
+  }
+
+  .roster-card td.round-cell {
+    text-align: center;
+    color: #558855;
+  }
+
+  .roster-card tr.bench-player {
+    opacity: 0.5;
+  }
+
+  .roster-card tr.magic-player td {
+    background: rgba(100, 50, 150, 0.15);
+  }
+  .roster-card tr.magic-player td:first-child {
+    color: #aa55ff;
+  }
+
+  /* Footer */
+  .site-footer {
+    text-align: center;
+    padding: 1.5rem;
+    color: #335533;
+    font-size: 0.45rem;
+    margin-top: 2rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="back-link"><a href="index.html">&larr; STANDINGS</a></div>
+  <h1>DRAFT RESULTS</h1>
+
+  <div id="loading-indicator">Loading Draft Data...</div>
+  <div id="error-message"></div>
+
+  <div id="main-content" style="display:none;">
+
+    <h2>Draft Board</h2>
+    <div class="draft-grid-wrapper">
+      <table class="draft-grid" id="draft-grid"></table>
+    </div>
+
+    <h2>Team Rosters</h2>
+    <div class="roster-grid" id="roster-grid"></div>
+
+  </div>
+</div>
+
+<div class="site-footer">HR Derby</div>
+
+<script>
+// ========================================
+// CONFIGURATION — MUST MATCH YOUR STANDINGS PAGE
+// ========================================
+const API_KEY = "YOUR_GOOGLE_SHEETS_API_KEY";
+const SPREADSHEET_ID = "YOUR_SPREADSHEET_ID";
+const ROSTERS_RANGE = "League Setup!A2:F200";
+
+// Magic Number: set to the draft round # after drawing. null = hide section.
+const MAGIC_NUMBER_SLOT = null;
+const NUM_ROUNDS = 11;
+
+// Team names — used for roster grouping. Update after draft.
+const TEAM_DRAFT_ORDER = [
+  "Team 1", "Team 2", "Team 3", "Team 4", "Team 5", "Team 6", "Team 7", "Team 8", "Team 9"
+];
+
+// ========================================
+// LOAD DATA
+// ========================================
+async function init() {
+  try {
+    if (API_KEY === "YOUR_GOOGLE_SHEETS_API_KEY" || SPREADSHEET_ID === "YOUR_SPREADSHEET_ID") {
+      document.getElementById('loading-indicator').style.display = 'none';
+      const errEl = document.getElementById('error-message');
+      errEl.style.display = 'block';
+      errEl.innerHTML = 'DEMO MODE &mdash; Update API_KEY and SPREADSHEET_ID in draft-results.html to connect your Google Sheet.';
+      errEl.style.color = '#558855';
+      return;
+    }
+
+    const apiUrl = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(ROSTERS_RANGE)}?key=${API_KEY}`;
+    const response = await fetch(apiUrl);
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error?.message || `HTTP Error ${response.status}`);
+    }
+
+    const data = await response.json();
+    const rawData = data.values || [];
+
+    const players = rawData
+      .filter(r => r[1] && r[4])
+      .map(r => ({
+        pick: parseInt(r[0]) || 0,
+        name: r[1]?.toString().trim(),
+        playerId: r[2]?.toString().trim(),
+        hr: parseInt(r[3]) || 0,
+        team: r[4]?.toString().trim(),
+        round: parseInt(r[5]) || 0,
+      }));
+
+    renderDraftGrid(players);
+    renderRosters(players);
+
+    document.getElementById('loading-indicator').style.display = 'none';
+    document.getElementById('main-content').style.display = 'block';
+
+  } catch (err) {
+    document.getElementById('loading-indicator').style.display = 'none';
+    const errEl = document.getElementById('error-message');
+    errEl.style.display = 'block';
+    errEl.textContent = 'Failed to load draft data: ' + err.message;
+  }
+}
+
+// ========================================
+// DRAFT GRID
+// ========================================
+function renderDraftGrid(players) {
+  const grid = document.getElementById('draft-grid');
+
+  // Derive draft order from round 1 picks sorted by pick number
+  const round1 = players.filter(p => p.round === 1).sort((a, b) => a.pick - b.pick);
+  const draftOrder = round1.map(p => p.team);
+  const numTeams = draftOrder.length;
+
+  // Build a lookup: round → array of players in pick order
+  const gridData = {};
+  for (let round = 1; round <= NUM_ROUNDS; round++) {
+    const roundPlayers = players.filter(p => p.round === round).sort((a, b) => a.pick - b.pick);
+    gridData[round] = roundPlayers;
+  }
+
+  // Header row
+  const thead = grid.createTHead();
+  const headerRow = thead.insertRow();
+  const roundTh = document.createElement('th');
+  roundTh.className = 'round-header';
+  roundTh.textContent = 'RD';
+  headerRow.appendChild(roundTh);
+
+  draftOrder.forEach(name => {
+    const th = document.createElement('th');
+    th.textContent = name;
+    headerRow.appendChild(th);
+  });
+
+  // Grid rows
+  const tbody = grid.createTBody();
+  for (let round = 1; round <= NUM_ROUNDS; round++) {
+    const isReversed = round % 2 === 0;
+    const row = tbody.insertRow();
+    if (isReversed) row.className = 'snake-reversed';
+
+    const roundCell = row.insertCell();
+    roundCell.className = 'round-header';
+    roundCell.textContent = round;
+    roundCell.style.fontWeight = 'bold';
+
+    const roundPlayers = gridData[round] || [];
+
+    for (let col = 0; col < numTeams; col++) {
+      const cell = row.insertCell();
+      const player = roundPlayers[col];
+
+      if (player) {
+        const parts = player.name.split(' ');
+        const shortName = parts.length >= 2 ? parts[0][0] + '. ' + parts.slice(1).join(' ') : player.name;
+        cell.innerHTML = `<span class="pick-num">${player.pick}</span><span class="player-name">${shortName}</span><br><span class="player-hr">${player.hr} HR</span>`;
+      } else {
+        cell.innerHTML = `<span class="player-name">&mdash;</span>`;
+      }
+    }
+  }
+}
+
+// ========================================
+// TEAM ROSTERS
+// ========================================
+function renderRosters(players) {
+  const grid = document.getElementById('roster-grid');
+
+  // Group by team — use all unique teams from data
+  const teamsMap = new Map();
+  players.forEach(p => {
+    if (!teamsMap.has(p.team)) teamsMap.set(p.team, []);
+    teamsMap.get(p.team).push(p);
+  });
+
+  // Sort teams by total HR (standings order)
+  const sortedTeams = Array.from(teamsMap.entries())
+    .map(([name, players]) => {
+      players.sort((a, b) => b.hr - a.hr);
+      const scoringCount = NUM_ROUNDS - 1;
+      const top10HR = players.slice(0, scoringCount).reduce((sum, p) => sum + p.hr, 0);
+      return { name, players, top10HR, scoringCount };
+    })
+    .sort((a, b) => b.top10HR - a.top10HR);
+
+  sortedTeams.forEach(team => {
+    const card = document.createElement('div');
+    card.className = 'roster-card';
+
+    const header = document.createElement('div');
+    header.className = 'team-header';
+    header.textContent = `${team.name} (${team.top10HR} HR)`;
+    card.appendChild(header);
+
+    const table = document.createElement('table');
+
+    const thead = table.createTHead();
+    const hRow = thead.insertRow();
+    const thRound = document.createElement('th');
+    thRound.className = 'round-col';
+    thRound.textContent = 'Rd';
+    hRow.appendChild(thRound);
+    const thPlayer = document.createElement('th');
+    thPlayer.textContent = 'Player';
+    hRow.appendChild(thPlayer);
+    const thHR = document.createElement('th');
+    thHR.textContent = 'HR';
+    hRow.appendChild(thHR);
+
+    const tbody = table.createTBody();
+    team.players.forEach((p, idx) => {
+      const row = tbody.insertRow();
+      if (idx >= team.scoringCount) row.className = 'bench-player';
+      if (MAGIC_NUMBER_SLOT && p.round === MAGIC_NUMBER_SLOT) {
+        row.className = (row.className + ' magic-player').trim();
+      }
+
+      const rdCell = row.insertCell();
+      rdCell.className = 'round-cell';
+      rdCell.textContent = p.round || '\u2014';
+      row.insertCell().textContent = p.name;
+      const hrCell = row.insertCell();
+      hrCell.textContent = p.hr;
+    });
+
+    card.appendChild(table);
+    grid.appendChild(card);
+  });
+}
+
+// ========================================
+// GO
+// ========================================
+init();
+</script>
+</body>
+</html>
